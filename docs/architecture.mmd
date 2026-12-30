@@ -1,0 +1,99 @@
+classDiagram
+direction TB
+
+    class ChaosRouteClassifier {
+        - config : ClassifierConfig
+        - memory : AutomatonMemory
+        - check_chain : List~CheckInstance~
+        - chaos_verification : ChaosVerification
+        - _transitions : List
+        + step(trajectory, para) DynamicsState
+        + get_transitions(final_para) List
+        - _handle_transition(new_state, info, data, para) DynamicsState
+    }
+
+    class ClassifierConfig {
+        + n_samples : int
+        + max_period : int
+        + quasiperiodic_min_coverage : float
+        + start_laminare_len : float
+        + end_laminare_len : float
+        + crisis_expansion_threshold : float
+        + zero_one_n_c : int
+        + chaos_k_threshold : float
+    }
+
+    class AutomatonMemory {
+        + last_dynamic : DynamicsState
+        + last_period : int
+        + last_cascade_period : int
+        + last_space_coverage : float
+        + cascade_detected : bool
+        + steps_in_chaos : int
+        + update(period, new_state, coverage)
+    }
+
+    class ClassificationData {
+        + trajectory : ndarray
+        + cos : ndarray
+        + period : int
+        + space_coverage : float
+    }
+
+    class CheckInstance {
+        <<abstract>>
+        # config : ClassifierConfig
+        + check(data, memory)* Optional~Tuple~
+    }
+
+    class PeriodicityCheck {
+        + check(data, memory) Optional~Tuple~
+    }
+
+    class IntermittencyCheck {
+        + check(data, memory) Optional~Tuple~
+    }
+
+    class QuasiperiodicityCheck {
+        + check(data, memory) Optional~Tuple~
+    }
+
+    class CrisisCheck {
+        + check(data, memory) Optional~Tuple~
+    }
+
+    class ChaosVerification {
+        - config : ClassifierConfig
+        + verify(state, info, data, memory, is_transition) Tuple
+    }
+
+    class DynamicsState {
+        <<enumeration>>
+        PERIODIC
+        CASCADE
+        QUASIPERIODIC
+        INTERMITTENCY
+        CRISIS
+        CHAOS
+        UNKNOWN
+        END
+    }
+
+    ChaosRouteClassifier o-- "1" ClassifierConfig
+    ChaosRouteClassifier o-- "1" AutomatonMemory
+    ChaosRouteClassifier o-- "4" CheckInstance : check_chain
+    ChaosRouteClassifier o-- "1" ChaosVerification
+    ChaosRouteClassifier ..> ClassificationData : creates
+
+    CheckInstance <|-- PeriodicityCheck
+    CheckInstance <|-- IntermittencyCheck
+    CheckInstance <|-- QuasiperiodicityCheck
+    CheckInstance <|-- CrisisCheck
+
+    CheckInstance ..> ClassificationData : reads
+    CheckInstance ..> AutomatonMemory : reads/writes
+
+    ChaosVerification ..> ClassificationData : reads
+    ChaosVerification ..> AutomatonMemory : reads
+
+    AutomatonMemory --> DynamicsState : last_dynamic

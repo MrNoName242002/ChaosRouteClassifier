@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chaos-route-classifier"
+version = "1.0.0"
+description = "Automated classification of routes to chaos via time-series analysis of the circle map."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Maximilian Bayerbach" }]
+requires-python = ">=3.10"
+keywords = [
+    "chaos",
+    "nonlinear-dynamics",
+    "circle-map",
+    "time-series",
+    "bifurcation",
+    "0-1-test",
+]
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "matplotlib>=3.7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
